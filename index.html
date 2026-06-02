@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hypothesis Testing Web Tool</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Global Economics · Grade 11</p>
+        <h1>Hypothesis Testing Web Tool</h1>
+        <p class="subtitle">
+          Manual p-value visualization and CSV-based automatic hypothesis testing.
+        </p>
+      </div>
+      <div class="hero-card">
+        <p class="small-label">GitHub Pages link</p>
+        <a id="pagesLink" href="#" target="_blank" rel="noreferrer">Add your deployed link here</a>
+        <p class="tiny">Replace this link after publishing.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel tabs-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="manualTab">Manual mode</button>
+          <button class="tab" data-tab="csvTab">CSV mode</button>
+        </div>
+      </section>
+
+      <section id="manualTab" class="panel tab-content active">
+        <div class="panel-head">
+          <h2>Manual hypothesis test</h2>
+          <p>Use sliders and input boxes to calculate the z statistic, p-value, critical value, and decision.</p>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-card">
+            <label for="manualTestType">Test type</label>
+            <select id="manualTestType">
+              <option value="proportion">Proportion setting</option>
+              <option value="mean">Mean setting</option>
+            </select>
+          </div>
+
+          <div class="control-card">
+            <label for="manualDirection">Test direction</label>
+            <select id="manualDirection">
+              <option value="left">Left-tailed</option>
+              <option value="right">Right-tailed</option>
+              <option value="two">Two-tailed</option>
+            </select>
+          </div>
+
+          <div class="control-card range-card">
+            <div class="range-header">
+              <label for="manualAlphaRange">Significance level α</label>
+              <input id="manualAlphaNumber" type="number" min="0.001" max="0.2" step="0.001" value="0.05">
+            </div>
+            <input id="manualAlphaRange" type="range" min="0.001" max="0.2" step="0.001" value="0.05">
+          </div>
+        </div>
+
+        <div id="manualProportion" class="subpanel">
+          <h3>Proportion inputs</h3>
+          <div class="controls-grid">
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="p0Range">Benchmark proportion p₀</label>
+                <input id="p0Number" type="number" min="0" max="1" step="0.01" value="0.50">
+              </div>
+              <input id="p0Range" type="range" min="0" max="1" step="0.01" value="0.50">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="phatRange">Sample proportion p̂</label>
+                <input id="phatNumber" type="number" min="0" max="1" step="0.01" value="0.60">
+              </div>
+              <input id="phatRange" type="range" min="0" max="1" step="0.01" value="0.60">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="nPropRange">Sample size n</label>
+                <input id="nPropNumber" type="number" min="1" max="1000" step="1" value="100">
+              </div>
+              <input id="nPropRange" type="range" min="1" max="1000" step="1" value="100">
+            </div>
+          </div>
+        </div>
+
+        <div id="manualMean" class="subpanel hidden">
+          <h3>Mean inputs</h3>
+          <div class="controls-grid">
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="mu0Range">Benchmark mean μ₀</label>
+                <input id="mu0Number" type="number" step="0.1" value="50">
+              </div>
+              <input id="mu0Range" type="range" min="0" max="200" step="0.1" value="50">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="xbarRange">Sample mean x̄</label>
+                <input id="xbarNumber" type="number" step="0.1" value="56">
+              </div>
+              <input id="xbarRange" type="range" min="0" max="200" step="0.1" value="56">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="sdRange">Standard deviation s</label>
+                <input id="sdNumber" type="number" min="0.01" step="0.1" value="12">
+              </div>
+              <input id="sdRange" type="range" min="0.01" max="100" step="0.1" value="12">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="nMeanRange">Sample size n</label>
+                <input id="nMeanNumber" type="number" min="1" max="1000" step="1" value="36">
+              </div>
+              <input id="nMeanRange" type="range" min="1" max="1000" step="1" value="36">
+            </div>
+            <div class="control-card range-card">
+              <div class="range-header">
+                <label for="seRange">Standard error SE</label>
+                <input id="seNumber" type="number" min="0.01" step="0.1" placeholder="Auto from s">
+              </div>
+              <input id="seRange" type="range" min="0.01" max="50" step="0.1" value="2">
+            </div>
+          </div>
+          <p class="tiny">Leave standard error blank to calculate it from s / √n. Fill it in only when you want to use SE directly.</p>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-card">
+            <p class="small-label">Formula</p>
+            <div id="manualFormula" class="formula"></div>
+          </div>
+          <div class="result-card">
+            <p class="small-label">Decision</p>
+            <div id="manualDecision" class="big-result"></div>
+            <div id="manualConclusion" class="result-text"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><span>z statistic</span><strong id="manualZ">—</strong></div>
+          <div class="stat"><span>p-value</span><strong id="manualP">—</strong></div>
+          <div class="stat"><span>Critical value</span><strong id="manualCritical">—</strong></div>
+          <div class="stat"><span>Error hints</span><strong id="manualErrors">—</strong></div>
+        </div>
+
+        <canvas id="manualChart" width="1000" height="420" class="chart"></canvas>
+      </section>
+
+      <section id="csvTab" class="panel tab-content">
+        <div class="panel-head">
+          <h2>CSV hypothesis test</h2>
+          <p>Upload a CSV file, choose the columns, and let the page compute the test automatically.</p>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-card">
+            <label for="csvFile">Upload CSV</label>
+            <input id="csvFile" type="file" accept=".csv,text/csv" />
+          </div>
+
+          <div class="control-card">
+            <label for="csvMode">Data layout</label>
+            <select id="csvMode">
+              <option value="auto">Auto detect</option>
+              <option value="long">Long format</option>
+              <option value="wide">Wide format</option>
+            </select>
+          </div>
+
+          <div class="control-card">
+            <label for="csvDirection">Test direction</label>
+            <select id="csvDirection">
+              <option value="left">Left-tailed</option>
+              <option value="right">Right-tailed</option>
+              <option value="two">Two-tailed</option>
+            </select>
+          </div>
+
+          <div class="control-card range-card">
+            <div class="range-header">
+              <label for="csvAlphaRange">Significance level α</label>
+              <input id="csvAlphaNumber" type="number" min="0.001" max="0.2" step="0.001" value="0.05">
+            </div>
+            <input id="csvAlphaRange" type="range" min="0.001" max="0.2" step="0.001" value="0.05">
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-card">
+            <label for="groupColumn">Group column</label>
+            <select id="groupColumn" disabled></select>
+          </div>
+          <div class="control-card">
+            <label for="valueColumn">Value column</label>
+            <select id="valueColumn" disabled></select>
+          </div>
+          <div class="control-card">
+            <label for="groupAColumn">Group A column</label>
+            <select id="groupAColumn" disabled></select>
+          </div>
+          <div class="control-card">
+            <label for="groupBColumn">Group B column</label>
+            <select id="groupBColumn" disabled></select>
+          </div>
+          <div class="control-card">
+            <label for="benchmarkGroup">Benchmark group</label>
+            <select id="benchmarkGroup" disabled></select>
+          </div>
+          <div class="control-card">
+            <label for="testGroup">Test group</label>
+            <select id="testGroup" disabled></select>
+          </div>
+        </div>
+
+        <div class="results-grid">
+          <div class="result-card">
+            <p class="small-label">Auto summary</p>
+            <div id="csvSummary" class="result-text">Upload a CSV to begin.</div>
+          </div>
+          <div class="result-card">
+            <p class="small-label">Decision</p>
+            <div id="csvDecision" class="big-result">—</div>
+            <div id="csvConclusion" class="result-text"></div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat"><span>z statistic</span><strong id="csvZ">—</strong></div>
+          <div class="stat"><span>p-value</span><strong id="csvP">—</strong></div>
+          <div class="stat"><span>Critical value</span><strong id="csvCritical">—</strong></div>
+          <div class="stat"><span>Detected type</span><strong id="csvDetected">—</strong></div>
+        </div>
+
+        <div class="preview-wrap">
+          <h3>CSV preview</h3>
+          <div id="csvPreview" class="preview-table">No file loaded yet.</div>
+        </div>
+
+        <canvas id="csvChart" width="1000" height="420" class="chart"></canvas>
+      </section>
+
+      <section class="panel footer-panel">
+        <h2>How to run it</h2>
+        <p class="result-text">
+          Save the files in one folder, open the folder in VS Code, and use Live Server or open index.html in a browser.
+        </p>
+        <p class="tiny">
+          For GitHub Pages, push these files to a GitHub repository and set the Pages source to the main branch root.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
